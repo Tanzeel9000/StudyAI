@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyAI — Student Study Dashboard</title>
+  <!-- Flask url_for builds the correct URL for files inside static/ -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <!-- Mobile overlay shown behind the sidebar on small screens -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <!-- Brand / Logo -->
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <!-- Simple graduation cap / sparkle SVG icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6" />
+            <path d="M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">StudyAI</span>
+          <span class="brand-tagline">Study Assistant</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="nav-menu">
+        <p class="nav-label">Workspace</p>
+        <a href="#welcome" class="nav-item active" data-section="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span>Dashboard</span>
+        </a>
+
+        <p class="nav-label">Study Tools</p>
+        <a href="#tools" class="nav-item" data-tool="AI Summary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <span>AI Summary</span>
+        </a>
+
+        <a href="#tools" class="nav-item" data-tool="MCQ Generator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          <span>MCQ Generator</span>
+        </a>
+
+        <a href="#tools" class="nav-item" data-tool="Flashcards">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z" />
+          </svg>
+          <span>Flashcards</span>
+        </a>
+
+        <a href="#tools" class="nav-item" data-tool="Chat with Notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Chat with Notes</span>
+        </a>
+
+        <a href="#tools" class="nav-item" data-tool="Study Planner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span>Study Planner</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Footer Status -->
+      <div class="sidebar-footer">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Flask backend connected</span>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content">
+      <!-- Top Bar (shows mobile menu button and file status badge) -->
+      <header class="topbar">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <div class="file-status-badge" id="file-status-badge" aria-live="polite">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span id="file-status-text">No PDF selected</span>
+        </div>
+      </header>
+
+      <!-- Welcome Section -->
+      <section class="welcome-section" id="welcome">
+        <h1>Welcome to <span class="text-accent">StudyAI</span></h1>
+        <p class="welcome-description">
+          Upload your lecture notes or textbook chapter as a PDF, then choose a study tool below to prepare smarter.
+        </p>
+      </section>
+
+      <!-- PDF Drag-and-Drop Upload Section -->
+      <section class="upload-section" aria-labelledby="upload-heading">
+        <div class="section-header">
+          <h2 id="upload-heading">Upload Study Notes</h2>
+          <span class="section-hint">PDF files only &bull; Max 10 MB</span>
+        </div>
+
+        <div class="upload-card">
+          <!-- Hidden file input triggered by the dropzone or Browse button -->
+          <input
+            type="file"
+            id="pdf-input"
+            accept=".pdf,application/pdf"
+            hidden
+          />
+
+          <!-- Drag-and-drop area -->
+          <div
+            class="dropzone"
+            id="dropzone"
+            role="button"
+            tabindex="0"
+            aria-label="Upload PDF file. Drag and drop here or press Enter to browse."
+          >
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <p class="dropzone-title">Drag and drop your PDF here</p>
+            <p class="dropzone-subtitle">or click below to choose a file from your computer</p>
+            <button type="button" class="btn btn-primary" id="browse-btn">
+              Browse PDF
+            </button>
+          </div>
+
+          <!-- Selected File Display (hidden until a valid PDF is chosen) -->
+          <div class="selected-file hidden" id="selected-file">
+            <div class="selected-file-info">
+              <div class="pdf-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+              </div>
+              <div class="file-details">
+                <p class="file-name" id="file-name"></p>
+                <p class="file-meta" id="file-meta"></p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger" id="remove-btn">
+              Remove
+            </button>
+          </div>
+
+          <!-- Validation Error / Info Feedback Banner -->
+          <p class="feedback-message hidden" id="upload-message" role="alert" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- Five Feature Cards Section -->
+      <section class="features-section" id="tools" aria-labelledby="tools-heading">
+        <div class="section-header">
+          <h2 id="tools-heading">Study Tools</h2>
+          <span class="section-hint">Select a tool after uploading a PDF</span>
+        </div>
+
+        <div class="features-grid">
+          <!-- Card 1: AI Summary -->
+          <article class="feature-card" data-tool-card="AI Summary">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </div>
+            <h3>AI Summary</h3>
+            <p>Turn long PDF notes into clear, concise bullet-point summaries for faster revision.</p>
+            <button
+              type="button"
+              class="btn btn-secondary feature-btn"
+              id="generate-summary-btn"
+              data-tool="AI Summary"
+            >
+              Generate Summary
+            </button>
+          </article>
+
+          <!-- Card 2: MCQ Generator -->
+          <article class="feature-card" data-tool-card="MCQ Generator">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+            </div>
+            <h3>MCQ Generator</h3>
+            <p>Create multiple-choice practice questions from your document to test understanding.</p>
+            <button type="button" class="btn btn-secondary feature-btn" data-tool="MCQ Generator">
+              Select Tool
+            </button>
+          </article>
+
+          <!-- Card 3: Flashcards -->
+          <article class="feature-card" data-tool-card="Flashcards">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z" />
+              </svg>
+            </div>
+            <h3>Flashcards</h3>
+            <p>Build question-and-answer flashcards from key terms and concepts in your notes.</p>
+            <button type="button" class="btn btn-secondary feature-btn" data-tool="Flashcards">
+              Select Tool
+            </button>
+          </article>
+
+          <!-- Card 4: Chat with Notes -->
+          <article class="feature-card" data-tool-card="Chat with Notes">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <h3>Chat with Notes</h3>
+            <p>Ask questions about your uploaded PDF and get guided explanations from the content.</p>
+            <button type="button" class="btn btn-secondary feature-btn" data-tool="Chat with Notes">
+              Select Tool
+            </button>
+          </article>
+
+          <!-- Card 5: Study Planner -->
+          <article class="feature-card" data-tool-card="Study Planner">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <h3>Study Planner</h3>
+            <p>Organize your topics into a structured study schedule tailored to your exam dates.</p>
+            <button type="button" class="btn btn-secondary feature-btn" data-tool="Study Planner">
+              Select Tool
+            </button>
+          </article>
+        </div>
+
+        <!-- Honest Notice Area when a user clicks a tool card -->
+        <p class="feedback-message hidden" id="tool-message" aria-live="polite"></p>
+      </section>
+
+      <!-- AI Summary Output Section -->
+      <section class="summary-section hidden" id="summary-section" aria-labelledby="summary-heading">
+        <div class="section-header">
+          <h2 id="summary-heading">AI Summary</h2>
+          <span class="section-hint" id="summary-meta"></span>
+        </div>
+
+        <div class="summary-card">
+          <!-- Loading Indicator -->
+          <div class="summary-loading hidden" id="summary-loading" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Generating summary with Gemini... This may take a few seconds.</p>
+          </div>
+
+          <!-- Error Banner -->
+          <p class="feedback-message hidden" id="summary-error" role="alert" aria-live="polite"></p>
+
+          <!-- Generated Summary Sections -->
+          <div class="summary-content hidden" id="summary-content">
+            <div class="summary-block summary-block-full">
+              <h3>Chapter Overview</h3>
+              <p id="summary-overview"></p>
+            </div>
+
+            <div class="summary-grid">
+              <div class="summary-block">
+                <h3>Important Definitions</h3>
+                <dl class="definition-list" id="summary-definitions"></dl>
+              </div>
+
+              <div class="summary-block">
+                <h3>Key Concepts</h3>
+                <ul class="summary-list" id="summary-concepts"></ul>
+              </div>
+
+              <div class="summary-block">
+                <h3>Important Exam Points</h3>
+                <ul class="summary-list" id="summary-exam-points"></ul>
+              </div>
+
+              <div class="summary-block">
+                <h3>Quick Revision Notes</h3>
+                <ul class="summary-list" id="summary-revision-notes"></ul>
+              </div>
+            </div>
+
+            <p class="summary-note hidden" id="summary-note"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Load JavaScript at the end so all HTML elements exist first -->
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
