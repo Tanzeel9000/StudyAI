@@ -3,336 +3,380 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyAI — Student Study Dashboard</title>
-  <!-- Flask url_for builds the correct URL for files inside static/ -->
+  <title>StudyAI</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-  <!-- Mobile overlay shown behind the sidebar on small screens -->
+  <!-- Backdrop for collapsed mobile sidebar -->
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
-  <div class="app-layout">
+  <div class="app-shell">
     <!-- ==================== SIDEBAR ==================== -->
-    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
-      <!-- Brand / Logo -->
-      <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <!-- Simple graduation cap / sparkle SVG icon -->
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 10v6" />
-            <path d="M2 10l10-5 10 5-10 5z" />
-            <path d="M6 12v5c3 3 9 3 12 0v-5" />
-          </svg>
-        </div>
-        <div class="brand-text">
-          <span class="brand-name">StudyAI</span>
-          <span class="brand-tagline">Study Assistant</span>
+    <aside class="sidebar" id="sidebar" aria-label="Document sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-name">StudyAI</span>
+      </div>
+
+      <!-- Current PDF Summary -->
+      <div class="sidebar-section">
+        <p class="sidebar-label">Current PDF</p>
+        <div class="current-pdf-box" id="current-pdf-box">
+          <p class="current-pdf-empty" id="sidebar-pdf-empty">No PDF uploaded</p>
+          <div class="current-pdf-details hidden" id="sidebar-pdf-details">
+            <p class="current-pdf-name" id="sidebar-pdf-name"></p>
+            <p class="current-pdf-meta" id="sidebar-pdf-meta"></p>
+            <button type="button" class="text-btn text-btn-danger" id="remove-btn">
+              Remove PDF
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Navigation Menu -->
-      <nav class="nav-menu">
-        <p class="nav-label">Workspace</p>
-        <a href="#welcome" class="nav-item active" data-section="dashboard">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="14" width="7" height="7" rx="1" />
-            <rect x="3" y="14" width="7" height="7" rx="1" />
-          </svg>
-          <span>Dashboard</span>
-        </a>
-
-        <p class="nav-label">Study Tools</p>
-        <a href="#tools" class="nav-item" data-tool="AI Summary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="16" y1="13" x2="8" y2="13" />
-            <line x1="16" y1="17" x2="8" y2="17" />
-          </svg>
-          <span>AI Summary</span>
-        </a>
-
-        <a href="#tools" class="nav-item" data-tool="MCQ Generator">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 11l3 3L22 4" />
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-          </svg>
-          <span>MCQ Generator</span>
-        </a>
-
-        <a href="#tools" class="nav-item" data-tool="Flashcards">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="7" width="20" height="14" rx="2" />
-            <path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z" />
-          </svg>
-          <span>Flashcards</span>
-        </a>
-
-        <a href="#tools" class="nav-item" data-tool="Chat with Notes">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-          <span>Chat with Notes</span>
-        </a>
-
-        <a href="#tools" class="nav-item" data-tool="Study Planner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-          </svg>
-          <span>Study Planner</span>
-        </a>
-      </nav>
-
-      <!-- Sidebar Footer Status -->
-      <div class="sidebar-footer">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>Flask backend connected</span>
+      <!-- Upload PDF Control (also supports drag and drop) -->
+      <div class="sidebar-section">
+        <input
+          type="file"
+          id="pdf-input"
+          accept=".pdf,application/pdf"
+          hidden
+        />
+        <div
+          class="upload-drop-area"
+          id="dropzone"
+          tabindex="0"
+          role="button"
+          aria-label="Upload a PDF file or drag and drop one here"
+        >
+          <button type="button" class="btn btn-primary btn-full" id="upload-btn">
+            Upload PDF
+          </button>
+          <p class="upload-hint">or drop a PDF here &middot; Max 10 MB</p>
+        </div>
+        <p class="state-inline-message hidden" id="upload-message" role="alert" aria-live="polite"></p>
       </div>
     </aside>
 
-    <!-- ==================== MAIN CONTENT ==================== -->
-    <main class="main-content">
-      <!-- Top Bar (shows mobile menu button and file status badge) -->
-      <header class="topbar">
-        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
-
-        <div class="file-status-badge" id="file-status-badge" aria-live="polite">
-          <span class="badge-dot" aria-hidden="true"></span>
-          <span id="file-status-text">No PDF selected</span>
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="workspace">
+      <!-- Document Header -->
+      <header class="doc-header">
+        <div class="doc-header-left">
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            aria-label="Open sidebar"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            <span class="menu-icon" aria-hidden="true"></span>
+          </button>
+          <div class="doc-heading-group">
+            <h1 class="doc-title" id="doc-title">No document selected</h1>
+            <span class="doc-meta" id="doc-page-count"></span>
+          </div>
         </div>
       </header>
 
-      <!-- Welcome Section -->
-      <section class="welcome-section" id="welcome">
-        <h1>Welcome to <span class="text-accent">StudyAI</span></h1>
-        <p class="welcome-description">
-          Upload your lecture notes or textbook chapter as a PDF, then choose a study tool below to prepare smarter.
-        </p>
-      </section>
+      <!-- Three Workspace Tabs -->
+      <nav class="tab-bar" role="tablist" aria-label="Workspace views">
+        <button
+          type="button"
+          class="tab-btn active"
+          role="tab"
+          id="tab-summary"
+          data-tab="summary"
+          aria-selected="true"
+          aria-controls="panel-summary"
+        >
+          Summary
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-quiz"
+          data-tab="quiz"
+          aria-selected="false"
+          aria-controls="panel-quiz"
+          tabindex="-1"
+        >
+          Quiz
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-chat"
+          data-tab="chat"
+          aria-selected="false"
+          aria-controls="panel-chat"
+          tabindex="-1"
+        >
+          Chat
+        </button>
+      </nav>
 
-      <!-- PDF Drag-and-Drop Upload Section -->
-      <section class="upload-section" aria-labelledby="upload-heading">
-        <div class="section-header">
-          <h2 id="upload-heading">Upload Study Notes</h2>
-          <span class="section-hint">PDF files only &bull; Max 10 MB</span>
-        </div>
+      <!-- ==================== TAB PANELS ==================== -->
+      <main class="workspace-body">
+        <!-- ========== SUMMARY TAB ========== -->
+        <section
+          class="tab-panel active"
+          id="panel-summary"
+          role="tabpanel"
+          aria-labelledby="tab-summary"
+        >
+          <div class="panel-scroll">
+            <div class="reading-column">
+              <div class="panel-toolbar hidden" id="summary-toolbar">
+                <span class="toolbar-label">Study Note</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="regenerate-summary-btn">
+                  Regenerate
+                </button>
+              </div>
 
-        <div class="upload-card">
-          <!-- Hidden file input triggered by the dropzone or Browse button -->
-          <input
-            type="file"
-            id="pdf-input"
-            accept=".pdf,application/pdf"
-            hidden
-          />
+              <!-- Empty State -->
+              <div class="state-box state-empty" id="summary-empty">
+                <p class="state-title" id="summary-empty-title">No PDF uploaded</p>
+                <p class="state-description" id="summary-empty-desc">
+                  Upload a PDF from the sidebar to generate a structured summary.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-primary hidden"
+                  id="generate-summary-btn"
+                >
+                  Generate Summary
+                </button>
+              </div>
 
-          <!-- Drag-and-drop area -->
-          <div
-            class="dropzone"
-            id="dropzone"
-            role="button"
-            tabindex="0"
-            aria-label="Upload PDF file. Drag and drop here or press Enter to browse."
-          >
-            <div class="upload-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
+              <!-- Loading State -->
+              <div class="state-box state-loading hidden" id="summary-loading" role="status" aria-live="polite">
+                <span class="spinner" aria-hidden="true"></span>
+                <p>Generating summary&hellip;</p>
+              </div>
+
+              <!-- Error State -->
+              <div class="state-box state-error hidden" id="summary-error" role="alert" aria-live="polite">
+                <p class="state-title">Could not generate summary</p>
+                <p class="state-description" id="summary-error-text"></p>
+                <button type="button" class="btn btn-secondary btn-sm" id="summary-retry-btn">
+                  Try Again
+                </button>
+              </div>
+
+              <!-- Document Content -->
+              <article class="summary-document hidden" id="summary-content">
+                <section class="doc-section">
+                  <h2>Chapter Overview</h2>
+                  <p id="summary-overview"></p>
+                </section>
+
+                <section class="doc-section">
+                  <h2>Important Definitions</h2>
+                  <dl class="definition-list" id="summary-definitions"></dl>
+                </section>
+
+                <section class="doc-section">
+                  <h2>Key Concepts</h2>
+                  <ul class="doc-list" id="summary-concepts"></ul>
+                </section>
+
+                <section class="doc-section">
+                  <h2>Important Exam Points</h2>
+                  <ul class="doc-list" id="summary-exam-points"></ul>
+                </section>
+
+                <section class="doc-section">
+                  <h2>Quick Revision Notes</h2>
+                  <ul class="doc-list" id="summary-revision-notes"></ul>
+                </section>
+
+                <p class="doc-footnote hidden" id="summary-note"></p>
+              </article>
             </div>
-            <p class="dropzone-title">Drag and drop your PDF here</p>
-            <p class="dropzone-subtitle">or click below to choose a file from your computer</p>
-            <button type="button" class="btn btn-primary" id="browse-btn">
-              Browse PDF
-            </button>
           </div>
+        </section>
 
-          <!-- Selected File Display (hidden until a valid PDF is chosen) -->
-          <div class="selected-file hidden" id="selected-file">
-            <div class="selected-file-info">
-              <div class="pdf-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                </svg>
+        <!-- ========== QUIZ TAB ========== -->
+        <section
+          class="tab-panel"
+          id="panel-quiz"
+          role="tabpanel"
+          aria-labelledby="tab-quiz"
+          hidden
+        >
+          <div class="panel-scroll">
+            <div class="quiz-column">
+              <div class="panel-toolbar hidden" id="quiz-toolbar">
+                <span class="toolbar-label" id="quiz-progress-text">Question 1 of 10</span>
+                <div class="toolbar-right">
+                  <span class="toolbar-meta" id="quiz-score-live">Score: 0</span>
+                  <button type="button" class="text-btn" id="quiz-new-btn">
+                    New Quiz
+                  </button>
+                </div>
               </div>
-              <div class="file-details">
-                <p class="file-name" id="file-name"></p>
-                <p class="file-meta" id="file-meta"></p>
+
+              <!-- Empty State -->
+              <div class="state-box state-empty" id="quiz-empty">
+                <p class="state-title" id="quiz-empty-title">No PDF uploaded</p>
+                <p class="state-description" id="quiz-empty-desc">
+                  Upload a PDF from the sidebar to generate a 10-question quiz.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-primary hidden"
+                  id="generate-quiz-btn"
+                >
+                  Generate Quiz
+                </button>
               </div>
+
+              <!-- Loading State -->
+              <div class="state-box state-loading hidden" id="quiz-loading" role="status" aria-live="polite">
+                <span class="spinner" aria-hidden="true"></span>
+                <p>Generating 10 questions&hellip;</p>
+              </div>
+
+              <!-- Error State -->
+              <div class="state-box state-error hidden" id="quiz-error" role="alert" aria-live="polite">
+                <p class="state-title">Could not generate quiz</p>
+                <p class="state-description" id="quiz-error-text"></p>
+                <button type="button" class="btn btn-secondary btn-sm" id="quiz-error-retry-btn">
+                  Try Again
+                </button>
+              </div>
+
+              <!-- Active Question View -->
+              <div class="quiz-card hidden" id="quiz-view">
+                <div class="progress-track" aria-hidden="true">
+                  <div class="progress-fill" id="quiz-progress-fill"></div>
+                </div>
+
+                <h2 class="quiz-question" id="quiz-question"></h2>
+
+                <div class="quiz-options" id="quiz-options"></div>
+
+                <div class="quiz-feedback hidden" id="quiz-feedback" aria-live="polite">
+                  <p class="quiz-feedback-title" id="quiz-feedback-title"></p>
+                  <p class="quiz-feedback-explanation" id="quiz-feedback-explanation"></p>
+                </div>
+
+                <div class="quiz-actions">
+                  <button type="button" class="btn btn-primary hidden" id="quiz-next-btn">
+                    Next Question
+                  </button>
+                </div>
+              </div>
+
+              <!-- Final Results View -->
+              <div class="quiz-results hidden" id="quiz-results">
+                <p class="results-eyebrow">Quiz Complete</p>
+                <div class="results-score-row">
+                  <span class="results-score" id="quiz-final-score">0 / 10</span>
+                  <span class="results-percent" id="quiz-final-percent">0%</span>
+                </div>
+                <p class="results-message" id="quiz-final-message"></p>
+                <div class="results-actions">
+                  <button type="button" class="btn btn-primary" id="quiz-retry-btn">
+                    Retry Quiz
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="quiz-regenerate-btn">
+                    New Quiz
+                  </button>
+                </div>
+              </div>
+
+              <p class="doc-footnote hidden" id="quiz-note"></p>
             </div>
-            <button type="button" class="btn btn-danger" id="remove-btn">
-              Remove
-            </button>
           </div>
+        </section>
 
-          <!-- Validation Error / Info Feedback Banner -->
-          <p class="feedback-message hidden" id="upload-message" role="alert" aria-live="polite"></p>
-        </div>
-      </section>
+        <!-- ========== CHAT TAB ========== -->
+        <section
+          class="tab-panel tab-panel-chat"
+          id="panel-chat"
+          role="tabpanel"
+          aria-labelledby="tab-chat"
+          hidden
+        >
+          <div class="chat-layout">
+            <!-- Scrollable Conversation Area -->
+            <div class="chat-thread-scroll" id="chat-messages" role="log" aria-live="polite">
+              <div class="chat-column">
+                <div class="chat-toolbar hidden" id="chat-toolbar">
+                  <span class="toolbar-label">Grounded in uploaded notes</span>
+                  <button type="button" class="text-btn text-btn-danger" id="clear-chat-btn">
+                    Clear Chat
+                  </button>
+                </div>
 
-      <!-- Five Feature Cards Section -->
-      <section class="features-section" id="tools" aria-labelledby="tools-heading">
-        <div class="section-header">
-          <h2 id="tools-heading">Study Tools</h2>
-          <span class="section-hint">Select a tool after uploading a PDF</span>
-        </div>
+                <!-- Empty State (no PDF or no messages yet) -->
+                <div class="state-box state-empty" id="chat-empty">
+                  <p class="state-title" id="chat-empty-title">No PDF uploaded</p>
+                  <p class="state-description" id="chat-empty-desc">
+                    Upload a PDF from the sidebar to ask questions about your notes.
+                  </p>
+                </div>
 
-        <div class="features-grid">
-          <!-- Card 1: AI Summary -->
-          <article class="feature-card" data-tool-card="AI Summary">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-              </svg>
+                <!-- Message Bubbles Container -->
+                <div class="chat-message-list" id="chat-message-list"></div>
+
+                <!-- Loading State -->
+                <div class="chat-loading hidden" id="chat-loading" role="status" aria-live="polite">
+                  <span class="spinner spinner-sm" aria-hidden="true"></span>
+                  <span>Checking your notes&hellip;</span>
+                </div>
+
+                <!-- Error State -->
+                <div class="state-box state-error state-error-compact hidden" id="chat-error" role="alert" aria-live="polite">
+                  <p class="state-description" id="chat-error-text"></p>
+                </div>
+
+                <!-- Long-PDF Coverage Note -->
+                <p class="doc-footnote hidden" id="chat-coverage-note"></p>
+              </div>
             </div>
-            <h3>AI Summary</h3>
-            <p>Turn long PDF notes into clear, concise bullet-point summaries for faster revision.</p>
-            <button
-              type="button"
-              class="btn btn-secondary feature-btn"
-              id="generate-summary-btn"
-              data-tool="AI Summary"
-            >
-              Generate Summary
-            </button>
-          </article>
 
-          <!-- Card 2: MCQ Generator -->
-          <article class="feature-card" data-tool-card="MCQ Generator">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 11l3 3L22 4" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-              </svg>
+            <!-- Fixed Bottom Message Composer -->
+            <div class="chat-composer-bar">
+              <div class="chat-column">
+                <div class="suggested-questions hidden" id="suggested-questions" aria-label="Suggested questions">
+                  <button type="button" class="suggestion-chip" data-question="Explain the main concepts">
+                    Explain the main concepts
+                  </button>
+                  <button type="button" class="suggestion-chip" data-question="Give me important exam questions">
+                    Give me important exam questions
+                  </button>
+                  <button type="button" class="suggestion-chip" data-question="Explain this topic with an example">
+                    Explain this topic with an example
+                  </button>
+                </div>
+
+                <form class="chat-form" id="chat-form">
+                  <input
+                    type="text"
+                    id="chat-input"
+                    class="chat-input"
+                    placeholder="Ask a question about your notes..."
+                    maxlength="1000"
+                    autocomplete="off"
+                    aria-label="Ask a question about your notes"
+                    disabled
+                  />
+                  <button type="submit" class="btn btn-primary" id="chat-send-btn" disabled>
+                    Send
+                  </button>
+                </form>
+              </div>
             </div>
-            <h3>MCQ Generator</h3>
-            <p>Create multiple-choice practice questions from your document to test understanding.</p>
-            <button type="button" class="btn btn-secondary feature-btn" data-tool="MCQ Generator">
-              Select Tool
-            </button>
-          </article>
-
-          <!-- Card 3: Flashcards -->
-          <article class="feature-card" data-tool-card="Flashcards">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="7" width="20" height="14" rx="2" />
-                <path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z" />
-              </svg>
-            </div>
-            <h3>Flashcards</h3>
-            <p>Build question-and-answer flashcards from key terms and concepts in your notes.</p>
-            <button type="button" class="btn btn-secondary feature-btn" data-tool="Flashcards">
-              Select Tool
-            </button>
-          </article>
-
-          <!-- Card 4: Chat with Notes -->
-          <article class="feature-card" data-tool-card="Chat with Notes">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
-            </div>
-            <h3>Chat with Notes</h3>
-            <p>Ask questions about your uploaded PDF and get guided explanations from the content.</p>
-            <button type="button" class="btn btn-secondary feature-btn" data-tool="Chat with Notes">
-              Select Tool
-            </button>
-          </article>
-
-          <!-- Card 5: Study Planner -->
-          <article class="feature-card" data-tool-card="Study Planner">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            </div>
-            <h3>Study Planner</h3>
-            <p>Organize your topics into a structured study schedule tailored to your exam dates.</p>
-            <button type="button" class="btn btn-secondary feature-btn" data-tool="Study Planner">
-              Select Tool
-            </button>
-          </article>
-        </div>
-
-        <!-- Honest Notice Area when a user clicks a tool card -->
-        <p class="feedback-message hidden" id="tool-message" aria-live="polite"></p>
-      </section>
-
-      <!-- AI Summary Output Section -->
-      <section class="summary-section hidden" id="summary-section" aria-labelledby="summary-heading">
-        <div class="section-header">
-          <h2 id="summary-heading">AI Summary</h2>
-          <span class="section-hint" id="summary-meta"></span>
-        </div>
-
-        <div class="summary-card">
-          <!-- Loading Indicator -->
-          <div class="summary-loading hidden" id="summary-loading" role="status" aria-live="polite">
-            <span class="spinner" aria-hidden="true"></span>
-            <p>Generating summary with Gemini... This may take a few seconds.</p>
           </div>
-
-          <!-- Error Banner -->
-          <p class="feedback-message hidden" id="summary-error" role="alert" aria-live="polite"></p>
-
-          <!-- Generated Summary Sections -->
-          <div class="summary-content hidden" id="summary-content">
-            <div class="summary-block summary-block-full">
-              <h3>Chapter Overview</h3>
-              <p id="summary-overview"></p>
-            </div>
-
-            <div class="summary-grid">
-              <div class="summary-block">
-                <h3>Important Definitions</h3>
-                <dl class="definition-list" id="summary-definitions"></dl>
-              </div>
-
-              <div class="summary-block">
-                <h3>Key Concepts</h3>
-                <ul class="summary-list" id="summary-concepts"></ul>
-              </div>
-
-              <div class="summary-block">
-                <h3>Important Exam Points</h3>
-                <ul class="summary-list" id="summary-exam-points"></ul>
-              </div>
-
-              <div class="summary-block">
-                <h3>Quick Revision Notes</h3>
-                <ul class="summary-list" id="summary-revision-notes"></ul>
-              </div>
-            </div>
-
-            <p class="summary-note hidden" id="summary-note"></p>
-          </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <!-- Load JavaScript at the end so all HTML elements exist first -->
   <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
